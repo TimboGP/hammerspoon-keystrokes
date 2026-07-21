@@ -50,6 +50,20 @@ spoon.KeystrokeShowcase:bindHotkeys({
 
 Reload your Hammerspoon config, then press the hotkey to start showing keystrokes.
 
+### Wired via `keybind_registry` (this fork's own setup)
+
+In the `TimboGP/dotfiles` setup this Spoon actually runs in, it isn't bound
+via `:bindHotkeys()` at all — `obj:init()` (called automatically by
+`hs.loadSpoon`, see `KeystrokeShowcase.spoon/init.lua`) registers a
+`{"d", "k"}` leaf directly into the shared `keybind_registry` that
+`hammerspoon-leader` provides, reached via `⌘⌃⌥Space → d → k` (the "d"
+domain is Demo — screencast/showoff tooling; "k" for keystrokes). `init.lua`
+only calls `hs.loadSpoon("KeystrokeShowcase")`, deliberately never
+`:start()` — that method means "begin capturing now", so leaving it
+uncalled keeps the overlay off until toggled via the leader tree. See
+`dotfiles/shortcut-system.md`'s "`d` domain detail (macOS)" section for the
+full writeup.
+
 > **Accessibility permission:** Hammerspoon needs Accessibility access to observe
 > keystrokes (System Settings → Privacy & Security → Accessibility). Hammerspoon
 > normally prompts for this on first use of an event tap.

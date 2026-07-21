@@ -25,6 +25,8 @@ obj.author = "osleff <osleff92@gmail.com>"
 obj.homepage = "https://github.com/TimboGP/hammerspoon-keystrokes"
 obj.license = "MIT - https://opensource.org/licenses/MIT"
 
+local KeybindRegistry = require("keybind_registry")
+
 --------------------------------------------------------------------------------
 -- Public configuration (override after hs.loadSpoon, before :start())
 --------------------------------------------------------------------------------
@@ -318,6 +320,39 @@ end
 --------------------------------------------------------------------------------
 -- Public API
 --------------------------------------------------------------------------------
+
+-- Called automatically by hs.loadSpoon - wires the "d" -> "k" leaf (Demo
+-- domain, "k" for keystrokes) into the shared keybind_registry (see
+-- dotfiles' shortcut-system.md), independent of whether the overlay itself
+-- is running. Nested one level deeper than a bare "d" leaf on purpose, so
+-- "d" stays a real domain-select step future Demo members can nest under
+-- too, rather than this being the domain's only-ever inhabitant claiming
+-- the bare key. Not `:start()`/`:stop()`: those already mean "capture
+-- keystrokes now", so registration lives in `:init()` instead of implicitly
+-- turning the overlay on at Hammerspoon launch.
+function obj:init()
+  KeybindRegistry.bind({
+    scope = "leader",
+    path = { "d", "k" },
+    desc = "toggle keystroke overlay",
+    fn = function() self:toggle() end,
+    spoonName = self.name,
+  })
+end
+
+--- KeystrokeShowcase:bindings()
+--- Method
+--- Structured `{key, description}` rows for external cheat-sheet tools
+--- (e.g. CheatSheet.spoon) to query - see its README for the contract.
+--- `key` is the verb reached after entering the "d" (Demo) domain, same
+--- convention as WindowMgmt/Portal's own `bindings()` omitting their
+--- domain-select prefix.
+---
+--- Returns:
+---  * A table of `{key, description}` entries
+function obj:bindings()
+  return { { key = "k", description = "toggle keystroke overlay" } }
+end
 
 --- KeystrokeShowcase:start()
 --- Method
